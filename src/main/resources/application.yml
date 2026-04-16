@@ -1,0 +1,60 @@
+# ─────────────────────────────────────────────────────────────
+# Spring Boot Feature Flags — Application Configuration
+# ─────────────────────────────────────────────────────────────
+
+spring:
+  application:
+    name: springboot-feature-flags
+
+  # ─── H2 In-Memory Database (swap for PostgreSQL/MySQL in prod) ───
+  datasource:
+    url: jdbc:h2:mem:featureflags;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+
+  # ─── JPA / Hibernate ───
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+    # IMPORTANT: Defer datasource initialization so Hibernate creates tables
+    # BEFORE data.sql runs. Required in Spring Boot 3.x.
+    defer-datasource-initialization: true
+
+  # ─── SQL Initialization (seed data) ───
+  sql:
+    init:
+      mode: always
+
+# ─── Server ───
+server:
+  port: 8080
+
+# ─── SpringDoc / Swagger UI ───
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+    display-request-duration: true
+    try-it-out-enabled: true
+
+# ─── Logging ───
+logging:
+  level:
+    com.example.featureflags: DEBUG
+    org.springframework.web: INFO
